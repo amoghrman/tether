@@ -1,0 +1,61 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.backends.legacy:build"
+
+[project]
+name = "tether"
+version = "0.1.0"
+description = "Open-source LLM hallucination reduction framework"
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+authors = [{ name = "Tether Contributors" }]
+keywords = ["llm", "hallucination", "rag", "grounding", "verification"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+    "litellm>=1.40.0",
+    "rank-bm25>=0.2.2",
+    "tenacity>=8.2.3",
+    "python-dotenv>=1.0.0",
+]
+
+[project.optional-dependencies]
+dense = ["sentence-transformers>=2.7.0", "numpy>=1.24.0"]
+nli = ["sentence-transformers>=2.7.0"]
+evals = ["datasets>=2.18.0"]
+dev = [
+    "pytest>=7.4.0",
+    "pytest-cov>=4.1.0",
+    "ruff>=0.4.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/tether-ai/tether"
+Issues = "https://github.com/tether-ai/tether/issues"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["tether*", "evals*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP"]
+ignore = ["E501"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]

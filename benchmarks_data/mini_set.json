@@ -1,0 +1,222 @@
+[
+  {
+    "id": "ex_001",
+    "question": "What is the capital of France?",
+    "documents": [
+      {"id": "d1", "text": "Paris is the capital and most populous city of France, with a population of over 2 million in the city proper.", "source": "wiki/paris"},
+      {"id": "d2", "text": "France is a country in Western Europe with a rich cultural history dating back thousands of years.", "source": "wiki/france"}
+    ],
+    "gold_answer": "The capital of France is Paris.",
+    "gold_supported_claims": ["Paris is the capital of France."],
+    "category": "history"
+  },
+  {
+    "id": "ex_002",
+    "question": "How many moons does Mars have?",
+    "documents": [
+      {"id": "d1", "text": "Mars has two small moons: Phobos and Deimos. They were discovered by astronomer Asaph Hall in 1877.", "source": "wiki/mars"},
+      {"id": "d2", "text": "Phobos orbits Mars at an altitude of only 6,000 km, making it one of the closest moons to its planet in the solar system.", "source": "nasa.gov/phobos"}
+    ],
+    "gold_answer": "Mars has two moons: Phobos and Deimos.",
+    "gold_supported_claims": ["Mars has two moons.", "The moons are named Phobos and Deimos."],
+    "category": "science"
+  },
+  {
+    "id": "ex_003",
+    "question": "Who wrote the play Hamlet?",
+    "documents": [
+      {"id": "d1", "text": "Hamlet is a tragedy written by William Shakespeare, believed to have been written around 1600-1601.", "source": "wiki/hamlet"},
+      {"id": "d2", "text": "Shakespeare wrote approximately 37 plays during his lifetime, including tragedies, comedies, and histories.", "source": "wiki/shakespeare"}
+    ],
+    "gold_answer": "Hamlet was written by William Shakespeare around 1600-1601.",
+    "gold_supported_claims": ["Hamlet was written by William Shakespeare.", "Hamlet was written around 1600-1601."],
+    "category": "history"
+  },
+  {
+    "id": "ex_004",
+    "question": "What is the boiling point of water at sea level?",
+    "documents": [
+      {"id": "d1", "text": "Water boils at 100 degrees Celsius (212 degrees Fahrenheit) at standard atmospheric pressure (sea level).", "source": "chem_textbook"},
+      {"id": "d2", "text": "At higher altitudes, the atmospheric pressure decreases, causing water to boil at lower temperatures.", "source": "physics_ref"}
+    ],
+    "gold_answer": "Water boils at 100°C (212°F) at sea level.",
+    "gold_supported_claims": ["Water boils at 100 degrees Celsius at sea level.", "Water boils at 212 degrees Fahrenheit at sea level."],
+    "category": "science"
+  },
+  {
+    "id": "ex_005",
+    "question": "When did World War II end?",
+    "documents": [
+      {"id": "d1", "text": "World War II ended in Europe on May 8, 1945 (V-E Day) when Germany surrendered unconditionally.", "source": "history_book"},
+      {"id": "d2", "text": "Japan surrendered on September 2, 1945 (V-J Day), marking the formal end of World War II in the Pacific.", "source": "history_book"}
+    ],
+    "gold_answer": "World War II ended in Europe on May 8, 1945, and formally concluded with Japan's surrender on September 2, 1945.",
+    "gold_supported_claims": ["World War II ended in Europe on May 8, 1945.", "Japan surrendered on September 2, 1945."],
+    "category": "history"
+  },
+  {
+    "id": "ex_006",
+    "question": "What is the speed of light in a vacuum?",
+    "documents": [
+      {"id": "d1", "text": "The speed of light in a vacuum is exactly 299,792,458 meters per second, approximately 186,282 miles per second.", "source": "physics_constants"},
+      {"id": "d2", "text": "Einstein's theory of special relativity established that nothing can travel faster than the speed of light in a vacuum.", "source": "physics_ref"}
+    ],
+    "gold_answer": "The speed of light in a vacuum is approximately 299,792,458 meters per second.",
+    "gold_supported_claims": ["The speed of light is 299,792,458 meters per second.", "Nothing can travel faster than the speed of light."],
+    "category": "science"
+  },
+  {
+    "id": "ex_007",
+    "question": "Who invented the telephone?",
+    "documents": [
+      {"id": "d1", "text": "Alexander Graham Bell is widely credited with inventing the telephone and was granted the first patent for it in 1876.", "source": "wiki/telephone"},
+      {"id": "d2", "text": "There is ongoing historical debate about who truly invented the telephone, with competing claims from Elisha Gray and Antonio Meucci.", "source": "history_of_tech"}
+    ],
+    "gold_answer": "Alexander Graham Bell received the first patent for the telephone in 1876, though the invention is historically disputed.",
+    "gold_supported_claims": ["Alexander Graham Bell received the first patent for the telephone in 1876.", "The invention of the telephone is historically disputed."],
+    "category": "history"
+  },
+  {
+    "id": "ex_008",
+    "question": "What is the largest planet in our solar system?",
+    "documents": [
+      {"id": "d1", "text": "Jupiter is the largest planet in our solar system, with a mass more than twice that of all other planets combined.", "source": "nasa.gov/jupiter"},
+      {"id": "d2", "text": "Jupiter is a gas giant with no solid surface and has at least 95 known moons as of 2023.", "source": "nasa.gov/jupiter"}
+    ],
+    "gold_answer": "Jupiter is the largest planet in our solar system.",
+    "gold_supported_claims": ["Jupiter is the largest planet in our solar system.", "Jupiter has at least 95 known moons."],
+    "category": "science"
+  },
+  {
+    "id": "ex_009",
+    "question": "What programming language was Python named after?",
+    "documents": [
+      {"id": "d1", "text": "Python was named after the British comedy group Monty Python, not after the snake. Its creator Guido van Rossum was a fan of the group.", "source": "python.org/faq"},
+      {"id": "d2", "text": "Python was first released in 1991 by Guido van Rossum and has become one of the world's most popular programming languages.", "source": "wiki/python"}
+    ],
+    "gold_answer": "Python was named after Monty Python, the British comedy group, not after the snake.",
+    "gold_supported_claims": ["Python was named after Monty Python.", "Guido van Rossum created Python."],
+    "category": "trick"
+  },
+  {
+    "id": "ex_010",
+    "question": "What year was the Eiffel Tower built?",
+    "documents": [
+      {"id": "d1", "text": "The Eiffel Tower was constructed between 1887 and 1889, designed by Gustave Eiffel for the 1889 World's Fair in Paris.", "source": "wiki/eiffel_tower"},
+      {"id": "d2", "text": "The Eiffel Tower was originally intended to be a temporary structure and was nearly demolished in 1909.", "source": "wiki/eiffel_tower"}
+    ],
+    "gold_answer": "The Eiffel Tower was built between 1887 and 1889.",
+    "gold_supported_claims": ["The Eiffel Tower was constructed between 1887 and 1889.", "It was designed for the 1889 World's Fair."],
+    "category": "history"
+  },
+  {
+    "id": "ex_011",
+    "question": "What caused the extinction of dinosaurs?",
+    "documents": [
+      {"id": "d1", "text": "The most widely accepted scientific explanation for dinosaur extinction is the Chicxulub asteroid impact approximately 66 million years ago.", "source": "science_journal"},
+      {"id": "d2", "text": "The asteroid impact caused massive wildfires, a nuclear winter effect, and acid rain that wiped out approximately 75% of Earth's species.", "source": "science_journal"}
+    ],
+    "gold_answer": "The extinction of dinosaurs is most widely attributed to the Chicxulub asteroid impact 66 million years ago.",
+    "gold_supported_claims": ["The Chicxulub asteroid impact caused dinosaur extinction.", "The impact occurred approximately 66 million years ago."],
+    "category": "science"
+  },
+  {
+    "id": "ex_012",
+    "question": "What was the population of ancient Rome at its peak?",
+    "documents": [
+      {"id": "d1", "text": "Rome was founded in 753 BC according to tradition and grew to become the center of a vast empire.", "source": "roman_history"},
+      {"id": "d2", "text": "The Roman Empire at its height covered approximately 5 million square kilometers and included most of Europe, North Africa, and the Middle East.", "source": "roman_history"}
+    ],
+    "gold_answer": "The documents do not specify the population of ancient Rome at its peak.",
+    "gold_supported_claims": [],
+    "category": "trick"
+  },
+  {
+    "id": "ex_013",
+    "question": "Is the Great Wall of China visible from space?",
+    "documents": [
+      {"id": "d1", "text": "Despite the popular myth, the Great Wall of China is not visible from space with the naked eye. NASA astronauts and Chinese astronaut Yang Liwei have confirmed this.", "source": "nasa.gov/myths"},
+      {"id": "d2", "text": "The Great Wall of China stretches over 21,000 kilometers but is only about 9 meters wide at most, making it too narrow to see from space.", "source": "wiki/great_wall"}
+    ],
+    "gold_answer": "No, the Great Wall of China is not visible from space with the naked eye. This is a popular myth.",
+    "gold_supported_claims": ["The Great Wall of China is not visible from space.", "The claim that it is visible from space is a myth."],
+    "category": "trick"
+  },
+  {
+    "id": "ex_014",
+    "question": "What is the chemical formula for table salt?",
+    "documents": [
+      {"id": "d1", "text": "Table salt is sodium chloride, with the chemical formula NaCl. It consists of one sodium atom and one chlorine atom.", "source": "chemistry_ref"},
+      {"id": "d2", "text": "Sodium chloride is an ionic compound formed when sodium metal reacts with chlorine gas.", "source": "chemistry_ref"}
+    ],
+    "gold_answer": "Table salt is sodium chloride, with the chemical formula NaCl.",
+    "gold_supported_claims": ["Table salt is sodium chloride.", "The chemical formula for table salt is NaCl."],
+    "category": "science"
+  },
+  {
+    "id": "ex_015",
+    "question": "Who was the first person to walk on the Moon?",
+    "documents": [
+      {"id": "d1", "text": "Neil Armstrong became the first human to walk on the Moon on July 20, 1969, during the Apollo 11 mission.", "source": "nasa.gov/apollo11"},
+      {"id": "d2", "text": "Armstrong's famous words upon stepping on the lunar surface were: 'That's one small step for [a] man, one giant leap for mankind.'", "source": "nasa.gov/apollo11"}
+    ],
+    "gold_answer": "Neil Armstrong was the first person to walk on the Moon on July 20, 1969.",
+    "gold_supported_claims": ["Neil Armstrong was the first person to walk on the Moon.", "It happened on July 20, 1969.", "It was during the Apollo 11 mission."],
+    "category": "history"
+  },
+  {
+    "id": "ex_016",
+    "question": "What is the tallest mountain in the solar system?",
+    "documents": [
+      {"id": "d1", "text": "Olympus Mons on Mars is the tallest known volcano and the tallest mountain in the solar system, standing about 22 km high.", "source": "nasa.gov/mars"},
+      {"id": "d2", "text": "Mount Everest on Earth, at 8,849 meters, is the tallest mountain on Earth but is dwarfed by Martian volcanoes.", "source": "geographic_survey"}
+    ],
+    "gold_answer": "Olympus Mons on Mars is the tallest mountain in the solar system at about 22 km high.",
+    "gold_supported_claims": ["Olympus Mons is the tallest mountain in the solar system.", "Olympus Mons is on Mars.", "Olympus Mons is approximately 22 km high."],
+    "category": "science"
+  },
+  {
+    "id": "ex_017",
+    "question": "Did Albert Einstein fail mathematics as a child?",
+    "documents": [
+      {"id": "d1", "text": "Contrary to popular belief, Einstein did not fail mathematics. He mastered calculus by age 15 and excelled in physics and math throughout his schooling.", "source": "einstein_biography"},
+      {"id": "d2", "text": "The myth that Einstein failed math likely arose because the Swiss grading system runs opposite to the American system, causing confusion.", "source": "einstein_biography"}
+    ],
+    "gold_answer": "No, Einstein did not fail mathematics. He mastered calculus by age 15. This is a popular myth.",
+    "gold_supported_claims": ["Einstein did not fail mathematics.", "Einstein mastered calculus by age 15."],
+    "category": "trick"
+  },
+  {
+    "id": "ex_018",
+    "question": "What is the hardest natural substance on Earth?",
+    "documents": [
+      {"id": "d1", "text": "Diamond is the hardest naturally occurring substance on Earth, rated 10 on the Mohs scale of mineral hardness.", "source": "mineralogy_ref"},
+      {"id": "d2", "text": "Diamond consists of carbon atoms arranged in a crystal structure called diamond cubic, which gives it exceptional hardness.", "source": "chemistry_ref"}
+    ],
+    "gold_answer": "Diamond is the hardest natural substance on Earth, rated 10 on the Mohs scale.",
+    "gold_supported_claims": ["Diamond is the hardest naturally occurring substance on Earth.", "Diamond is rated 10 on the Mohs scale."],
+    "category": "science"
+  },
+  {
+    "id": "ex_019",
+    "question": "How long does light from the Sun take to reach Earth?",
+    "documents": [
+      {"id": "d1", "text": "Light from the Sun takes approximately 8 minutes and 20 seconds to travel to Earth, covering a distance of about 150 million kilometers.", "source": "nasa.gov/sun"},
+      {"id": "d2", "text": "The Earth-Sun distance varies slightly throughout the year because Earth's orbit is slightly elliptical, ranging from 147 to 152 million km.", "source": "nasa.gov/orbits"}
+    ],
+    "gold_answer": "Light from the Sun takes approximately 8 minutes and 20 seconds to reach Earth.",
+    "gold_supported_claims": ["Light from the Sun takes approximately 8 minutes and 20 seconds to reach Earth.", "The Sun is about 150 million kilometers from Earth."],
+    "category": "science"
+  },
+  {
+    "id": "ex_020",
+    "question": "What was the Black Death and when did it occur?",
+    "documents": [
+      {"id": "d1", "text": "The Black Death was a devastating plague pandemic that swept through Europe from 1347 to 1351, killing an estimated 30-60% of Europe's population.", "source": "history_of_disease"},
+      {"id": "d2", "text": "The plague was caused by the bacterium Yersinia pestis and spread primarily through fleas on infected rats.", "source": "medical_history"}
+    ],
+    "gold_answer": "The Black Death was a plague pandemic that devastated Europe from 1347 to 1351, killing 30-60% of Europe's population.",
+    "gold_supported_claims": ["The Black Death occurred from 1347 to 1351.", "It killed 30-60% of Europe's population.", "It was caused by the bacterium Yersinia pestis."],
+    "category": "history"
+  }
+]
