@@ -8,6 +8,11 @@ python-dotenv==1.0.1
 sentence-transformers==3.0.1
 numpy==1.26.4
 
+# Eval / benchmarking
+datasets==4.8.5
+pandas==3.0.3
+tabulate==0.10.0
+
 # Dev / testing
 pytest==7.4.4
 pytest-cov==4.1.0

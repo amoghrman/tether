@@ -31,7 +31,7 @@ dependencies = [
 [project.optional-dependencies]
 dense = ["sentence-transformers>=2.7.0", "numpy>=1.24.0"]
 nli = ["sentence-transformers>=2.7.0"]
-evals = ["datasets>=2.18.0"]
+evals = ["datasets>=4.0.0", "pandas>=2.0.0", "tabulate>=0.9.0"]
 dev = [
     "pytest>=7.4.0",
     "pytest-cov>=4.1.0",

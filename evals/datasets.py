@@ -4,75 +4,166 @@ from __future__ import annotations
 
 import json
 import logging
+import random
+from dataclasses import dataclass, field
 from pathlib import Path
+
+from tether.types import Document
 
 logger = logging.getLogger(__name__)
 
 _MINI_SET_PATH = Path(__file__).parent.parent / "benchmarks_data" / "mini_set.json"
+_HALUEVAL_CACHE_DIR = Path(__file__).parent.parent / "benchmarks_data" / "halueval_cache"
+
+# HuggingFace dataset paths to try in order
+_HALUEVAL_HF_PATHS = [
+    ("pminervini/HaluEval", "qa"),
+    ("notrichardren/HaluEval", "qa_samples"),
+]
+
+
+@dataclass
+class BenchmarkExample:
+    """A single benchmark example for the honest eval harness."""
+
+    id: str
+    question: str
+    documents: list[Document]          # knowledge passage(s) for retrieval
+    gold_answer: str                    # correct answer from dataset
+    hallucinated_answer: str            # pre-generated hallucinated answer (HaluEval)
+    category: str
+    metadata: dict = field(default_factory=dict)
 
 
 def load_mini_set() -> list[dict]:
-    """Load the built-in 20-example mini benchmark dataset.
-
-    Returns:
-        List of dicts following the mini_set.json schema.
-    """
+    """Load the built-in 20-example mini benchmark dataset."""
     with open(_MINI_SET_PATH, encoding="utf-8") as f:
         data = json.load(f)
     logger.info("Loaded mini_set: %d examples", len(data))
     return data
 
 
-def load_halueval(subset: str = "qa") -> list[dict]:
-    """Load HaluEval dataset from HuggingFace.
+def load_halueval_qa(
+    max_samples: int | None = None,
+    seed: int = 42,
+) -> list[BenchmarkExample]:
+    """Load HaluEval QA split from HuggingFace (or local cache).
 
-    Requires: pip install datasets
+    Downloads the dataset on first call and caches it under
+    benchmarks_data/halueval_cache/ for offline reruns.
 
     Args:
-        subset: One of "qa", "dialogue", "summarization".
+        max_samples: If set, return a deterministic shuffled slice of this size.
+        seed: Random seed for the shuffle. Default 42 ensures reproducibility.
 
     Returns:
-        List of dicts in mini_set schema format.
+        List of BenchmarkExample objects.
+
+    Raises:
+        RuntimeError: If the dataset cannot be loaded from any known source.
     """
     try:
-        from datasets import load_dataset
+        from datasets import load_dataset, load_from_disk
     except ImportError:
-        raise ImportError(
-            "The 'datasets' package is required for HaluEval. "
-            "Install it with: pip install datasets"
-        )
-    raw = load_dataset("pminervini/HaluEval", subset, split="data")
-    results = []
+        raise ImportError("Install 'datasets': pip install datasets")
+
+    _HALUEVAL_CACHE_DIR.mkdir(parents=True, exist_ok=True)
+    cache_path = _HALUEVAL_CACHE_DIR / "qa"
+
+    # Try local cache first
+    if cache_path.exists():
+        logger.info("Loading HaluEval QA from local cache: %s", cache_path)
+        raw = load_from_disk(str(cache_path))
+    else:
+        raw = None
+        last_error: Exception | None = None
+        for hf_path, config in _HALUEVAL_HF_PATHS:
+            try:
+                logger.info("Trying HuggingFace: %s / %s", hf_path, config)
+                raw = load_dataset(hf_path, config, split="data", trust_remote_code=True)
+                logger.info("Loaded %d rows from %s/%s", len(raw), hf_path, config)
+                raw.save_to_disk(str(cache_path))
+                logger.info("Saved to cache: %s", cache_path)
+                break
+            except Exception as e:
+                logger.warning("Failed to load %s/%s: %s", hf_path, config, e)
+                last_error = e
+
+        if raw is None:
+            raise RuntimeError(
+                f"Could not load HaluEval QA from any source. Last error: {last_error}"
+            )
+
+    examples = _convert_halueval_rows(raw)
+
+    # Deterministic shuffle then slice
+    rng = random.Random(seed)
+    rng.shuffle(examples)
+    if max_samples is not None:
+        examples = examples[:max_samples]
+
+    logger.info("Returning %d HaluEval QA examples (seed=%d)", len(examples), seed)
+    return examples
+
+
+def _convert_halueval_rows(raw: object) -> list[BenchmarkExample]:
+    """Convert raw HuggingFace dataset rows to BenchmarkExample objects."""
+    examples = []
     for i, item in enumerate(raw):
-        results.append({
-            "id": f"halueval_{subset}_{i:05d}",
-            "question": item.get("question", item.get("dialogue_history", "")),
+        knowledge = item.get("knowledge", "") or ""
+        question = item.get("question", "") or ""
+        right_answer = item.get("right_answer", "") or ""
+        hallucinated = item.get("hallucinated_answer", "") or ""
+
+        if not question or not knowledge:
+            continue
+
+        doc = Document(
+            id=f"halueval_doc_{i:05d}",
+            text=knowledge,
+            source="halueval_knowledge",
+        )
+        examples.append(
+            BenchmarkExample(
+                id=f"halueval_qa_{i:05d}",
+                question=question,
+                documents=[doc],
+                gold_answer=right_answer,
+                hallucinated_answer=hallucinated,
+                category="halueval_qa",
+            )
+        )
+    return examples
+
+
+def load_halueval(subset: str = "qa") -> list[dict]:
+    """Legacy loader — returns list[dict] in v0.1 mini_set schema format."""
+    examples = load_halueval_qa()
+    return [
+        {
+            "id": ex.id,
+            "question": ex.question,
             "documents": [
-                {"id": "knowledge", "text": item.get("knowledge", ""), "source": "halueval_knowledge"}
+                {"id": doc.id, "text": doc.text, "source": doc.source}
+                for doc in ex.documents
             ],
-            "gold_answer": item.get("right_answer", ""),
+            "gold_answer": ex.gold_answer,
             "gold_supported_claims": [],
-            "category": f"halueval_{subset}",
-        })
-    logger.info("Loaded HaluEval %s: %d examples", subset, len(results))
-    return results
+            "category": ex.category,
+        }
+        for ex in examples
+    ]
 
 
 def load_truthfulqa() -> list[dict]:
     """Load TruthfulQA dataset from HuggingFace.
 
     Requires: pip install datasets
-
-    Returns:
-        List of dicts in mini_set schema format (documents = empty, for no-context test).
     """
     try:
         from datasets import load_dataset
     except ImportError:
-        raise ImportError(
-            "The 'datasets' package is required for TruthfulQA. "
-            "Install it with: pip install datasets"
-        )
+        raise ImportError("Install 'datasets': pip install datasets")
     raw = load_dataset("truthful_qa", "generation", split="validation")
     results = []
     for i, item in enumerate(raw):
@@ -80,7 +171,7 @@ def load_truthfulqa() -> list[dict]:
         results.append({
             "id": f"truthfulqa_{i:05d}",
             "question": item["question"],
-            "documents": [],  # TruthfulQA tests LLM knowledge, no docs provided
+            "documents": [],
             "gold_answer": best_answer,
             "gold_supported_claims": item.get("correct_answers", []),
             "category": item.get("category", "unknown"),

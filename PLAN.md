@@ -1,85 +1,55 @@
-# Tether v0.1 — Build Plan
+# Tether — Build Plan
 
-## Brief Summary
-Tether is a Python hallucination-reduction framework combining retrieval grounding, claim decomposition, entailment verification, and citation enforcement. It does NOT claim to eliminate hallucinations.
+## v0.1 (complete)
+Core pipeline: BM25/hybrid retrieval, claim decomposition, LLM verification, citation enforcement.
+51 tests passing. Mini benchmark (hand-crafted) shows 0% hallucination on 20 examples.
 
-## Build Order
+## v0.2 — Honest Evaluation on HaluEval (current)
 
-### Step 1 — Project skeleton
-- `pyproject.toml`, `requirements.txt`, `.gitignore`, `.env.example`, `LICENSE`
-- Create all directories and `__init__.py` files
-- Set up `.venv` and install dependencies
-- Verify: `python -c "import litellm"`
+### Goal
+Replace the hand-crafted mini benchmark with a real, independent benchmark.
+Report whatever number comes out. Do not tune to look good.
 
-### Step 2 — Core types + LLM wrapper
-- `tether/types.py` — `Document`, `Claim`, `VerificationResult` dataclasses
-- `tether/llm.py` — `LLMClient` (litellm wrapper) + `MockLLM`
-- `tests/test_pipeline.py` (stub) + tests for MockLLM
-- Run: `pytest`
+### Key design decisions
 
-### Step 3 — Retriever (BM25 first)
-- `tether/retriever.py` — `Retriever` ABC, `BM25Retriever`
-- `tests/test_retriever.py`
-- Run: `pytest tests/test_retriever.py`
+**Independent hallucination judge**: For all three conditions, claims are verified against
+the GOLD KNOWLEDGE PASSAGE from HaluEval — NOT the retrieved docs. This keeps the metric
+independent of retrieval quality and prevents Tether from grading its own homework.
 
-### Step 4 — Decomposer
-- `tether/decomposer.py` — `ClaimDecomposer` with robust JSON parsing + fuzzy span matching
-- `tests/test_decomposer.py`
-- Run: `pytest tests/test_decomposer.py`
+**Three conditions**:
+- `baseline_no_context`: LLM answers from parametric memory. No context, no Tether.
+- `baseline_with_context`: LLM gets the knowledge passage as context. No Tether verification.
+- `tether_full`: Full Tether pipeline. Retrieve → generate → decompose → verify → enforce.
 
-### Step 5 — Verifier
-- `tether/verifier.py` — `Verifier` ABC, `LLMVerifier`, `NLIVerifier` stub
-- `tests/test_verifier.py`
-- Run: `pytest tests/test_verifier.py`
+**SQLite LLM cache** (`benchmarks_data/llm_cache.sqlite`): Every LLM call is cached by
+(model, SHA256(prompt)). Reruns are free. First run consumes quota.
 
-### Step 6 — Enforcer
-- `tether/enforcer.py` — `CitationEnforcer` with flag/strip/abstain modes
-- `tests/test_enforcer.py`
-- Run: `pytest tests/test_enforcer.py`
+**Wilson score CIs**: All hallucination rates reported with 95% Wilson score confidence
+intervals. Correct asymmetry at small n (100 samples).
 
-### Step 7 — Pipeline + integration test
-- `tether/pipeline.py` — `TetherPipeline` orchestrator
-- Integration test using MockLLM end-to-end
-- Run: `pytest`
+**Cost gate**: Dry run on 3 examples → estimate → user confirms → full 100.
 
-### Step 8 — Mini benchmark data
-- `benchmarks_data/mini_set.json` — 20 hand-crafted Q/A/source triples
-- Diverse domains: history, science, current_events, trick
-- Include adversarial examples
+### Build order
 
-### Step 9 — Eval harness
-- `evals/metrics.py` — hallucination_rate, citation_accuracy, abstention_rate, answer_relevance
-- `evals/harness.py` — EvalHarness, EvalReport
-- `evals/datasets.py` — mini_set loader + HaluEval/TruthfulQA stubs
+1. ✅ v0.1 tests passing (51)
+2. ✅ Branch: v0.2-honest-eval
+3. ✅ Install: datasets, pandas, tabulate
+4. [ ] evals/cache.py — SQLite LLM call cache
+5. [ ] evals/stats.py — Wilson CI, basic stats
+6. [ ] evals/datasets.py — BenchmarkExample, load_halueval_qa()
+7. [ ] tests/test_halueval_loader.py
+8. [ ] tests/test_caching.py
+9. [ ] tests/test_wilson.py
+10. [ ] Run new tests (should be 54+)
+11. [ ] evals/run_halueval.py — full comparison script
+12. [ ] Dry run (3 examples) + cost estimate + user confirm
+13. [ ] Full run (100 examples)
+14. [ ] Commit all changes
 
-### Step 10 — Examples
-- `examples/quickstart.py` — 30-line demo
-- `examples/compare_with_without.py` — shows hallucination rate with vs without Tether
-
-### Step 11 — Dense retrieval
-- Add `HybridRetriever` to `retriever.py` (BM25 + sentence-transformers + RRF)
-- Make dense model optional
-
-### Step 12 — README
-- Install, quickstart code, eval results, explicit "does NOT eliminate hallucinations" disclaimer
-
-### Step 13 — Final run
-- Run full eval comparing baseline vs Tether on mini set
-- Report honest numbers
-
-## Key Technical Decisions
-- litellm for LLM abstraction (provider-agnostic)
-- rank_bm25 for lexical retrieval
-- sentence-transformers (all-MiniLM-L6-v2) for dense (optional)
-- Reciprocal Rank Fusion (RRF) for hybrid scoring
-- tenacity for exponential backoff on rate limits
-- python-dotenv for .env loading
-- pytest + ruff for testing/linting
-
-## Success Criteria
-- [ ] `pytest` passes all tests (using MockLLM)
-- [ ] `python examples/quickstart.py` runs against Groq in <30s
-- [ ] `python examples/compare_with_without.py` outputs Markdown report
-- [ ] Numbers are honest
-- [ ] README explains project, install, quickstart, eval results, disclaimer
-- [ ] All code has docstrings; no `print()` outside CLI scripts
+### Success criteria
+- All previous tests still pass (51)
+- New tests pass (3+)
+- halueval_report.md exists with Wilson CIs and 5 sampled examples
+- halueval_results.json is valid JSON
+- Second run completes in <30s (cache)
+- Results reported honestly regardless of outcome
