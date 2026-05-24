@@ -7,7 +7,7 @@ import os
 from typing import Iterator
 
 import litellm
-from tenacity import retry, stop_after_attempt, wait_exponential
+from tenacity import retry, retry_if_exception, stop_after_attempt, wait_exponential
 
 logger = logging.getLogger(__name__)
 
@@ -41,7 +41,14 @@ class LLMClient:
         env_var = f"{provider}_API_KEY"
         return os.environ.get(env_var)
 
+    @staticmethod
+    def _is_daily_limit(exc: Exception) -> bool:
+        """Return True if this 429 is a daily/monthly token cap (not retryable)."""
+        msg = str(exc).lower()
+        return "tokens per day" in msg or "tpd" in msg or "per day" in msg
+
     @retry(
+        retry=retry_if_exception(lambda e: not LLMClient._is_daily_limit(e)),
         wait=wait_exponential(multiplier=1, min=2, max=60),
         stop=stop_after_attempt(3),
         reraise=True,
@@ -57,7 +64,8 @@ class LLMClient:
             The model's text response.
 
         Raises:
-            litellm.RateLimitError: After 3 retries with exponential backoff.
+            litellm.RateLimitError: Immediately on daily quota exhaustion.
+                After 3 retries with exponential backoff on per-minute limits.
         """
         messages = []
         if system:

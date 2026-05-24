@@ -62,10 +62,20 @@ def load_halueval_qa(
     Raises:
         RuntimeError: If the dataset cannot be loaded from any known source.
     """
+    # evals/datasets.py shadows the HuggingFace 'datasets' package when Python
+    # adds the evals/ directory to sys.path. Temporarily remove it to get the
+    # real package, then restore.
+    import sys as _sys
+    _evals_dir = str(Path(__file__).parent)
+    _path_backup = _sys.path[:]
+    _sys.path = [p for p in _sys.path if p != _evals_dir]
     try:
-        from datasets import load_dataset, load_from_disk
+        from datasets import load_dataset, load_from_disk  # type: ignore[import]
     except ImportError:
+        _sys.path = _path_backup
         raise ImportError("Install 'datasets': pip install datasets")
+    finally:
+        _sys.path = _path_backup
 
     _HALUEVAL_CACHE_DIR.mkdir(parents=True, exist_ok=True)
     cache_path = _HALUEVAL_CACHE_DIR / "qa"
